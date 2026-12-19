@@ -1,11 +1,21 @@
 # Dependencias
 node_modules/
 .pnpm-store/
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
 
 # Next.js
 .next/
 out/
 next-env.d.ts
+
+# Cliente generado por Prisma (se crea con `prisma generate` al instalar)
+src/generado/
 
 # Variables de entorno (solo se versiona .env.example)
 .env
@@ -22,9 +32,18 @@ blob-report/
 build/
 dist/
 *.tsbuildinfo
+*.log
 npm-debug.log*
 pnpm-debug.log*
+.pnpm-debug.log*
 yarn-debug.log*
+yarn-error.log*
+
+# Certificados
+*.pem
+
+# Vercel
+.vercel
 
 # Amplify
 amplify/#current-cloud-backend

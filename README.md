@@ -6,23 +6,33 @@ Proyecto de la Kirothon (AWS Student Builder Group Univalle, 19 de diciembre de 
 
 ## Stack
 
-Next.js (App Router) con TypeScript, Tailwind CSS y shadcn/ui, PostgreSQL con Prisma, Amazon S3, Amazon SES y AWS Amplify Hosting. Pruebas con Vitest y Playwright. Gestor de paquetes: `pnpm`.
+Next.js 16 (App Router) con TypeScript, Tailwind CSS y shadcn/ui, PostgreSQL con Prisma 7, Amazon S3, Amazon SES y AWS Amplify Hosting. Pruebas con Vitest y Playwright. Gestor de paquetes: `pnpm`.
 
 ## Cómo ejecutar la solución
 
-> Estado: el código de la aplicación se está construyendo siguiendo `.kiro/specs/foro-academico/tasks.md`. Estas instrucciones se completan al terminar la tarea 1.
+> Estado: el código se construye siguiendo `.kiro/specs/foro-academico/tasks.md`. Las tareas marcadas con `[x]` están terminadas.
 
-Requisitos: Node.js 20 o superior, `pnpm` y una base de datos PostgreSQL.
+Requisitos: Node.js 22 o 24 (versiones que soporta Prisma 7), `pnpm` y una base de datos PostgreSQL.
 
 ```bash
-pnpm install
+pnpm install                 # también genera el cliente de Prisma
 cp .env.example .env.local   # completar los valores (ver .env.example)
-pnpm prisma migrate dev
-pnpm prisma db seed
+pnpm bd:migrar               # aplica las migraciones
+pnpm bd:semilla              # carreras, semestres, materias y administrador inicial
 pnpm dev
 ```
 
-La aplicación queda en `http://localhost:3000`.
+La aplicación queda en `http://localhost:3000`. Para probar sin Amazon SES en local, usa `ENVIO_CORREO="consola"` en `.env.local`: el código aparece en la terminal del servidor.
+
+Otros comandos:
+
+| Comando | Qué hace |
+|---|---|
+| `pnpm pruebas` | Pruebas unitarias con Vitest |
+| `pnpm pruebas:e2e` | Pruebas de flujos con Playwright (antes: `pnpm exec playwright install chromium`) |
+| `pnpm tipos` | Revisión de tipos de TypeScript |
+| `pnpm lint` | ESLint |
+| `pnpm formato` | Formatea el código con Prettier |
 
 ## Cómo usamos Kiro
 
