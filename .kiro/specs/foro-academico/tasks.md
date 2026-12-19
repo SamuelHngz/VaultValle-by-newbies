@@ -10,20 +10,17 @@
   - [x] 1.3 Configurar Vitest y Playwright
     - _Requisitos: todos_
 
-- [-] 2. Modelo de datos
-  - [-] 2.1 Definir el esquema Prisma con todas las tablas, restricciones únicas e índices
+- [x] 2. Modelo de datos
+  - [x] 2.1 Definir el esquema Prisma con todas las tablas, restricciones únicas e índices
     - Incluir `tsvector` con índice GIN para preguntas y archivos
     - Incluir la tabla `cambios_rol` (`usuario_id`, `autor_id` nulo para el sistema, `rol_anterior`, `rol_nuevo`, `origen`, `fecha_creacion`)
-    - Pendiente: añadir `cambios_rol`, que se agregó a la spec después de definir el esquema
     - _Requisitos: 2.1, 5.2, 6.2, 7.1, 8.5, 10.11_
-  - [-] 2.2 Generar la migración inicial y el cliente Prisma en `lib/`
-    - Pendiente: aplicar la migración contra una base PostgreSQL real
-  - [-] 2.3 Crear `prisma/semilla.ts` con carreras, semestres y materias de ejemplo, y los administradores iniciales
+  - [x] 2.2 Generar la migración inicial y el cliente Prisma en `lib/`
+  - [x] 2.3 Crear `prisma/semilla.ts` con carreras, semestres y materias de ejemplo, y los administradores iniciales
     - Crear o actualizar con rol `ADMINISTRADOR` a los usuarios de `CORREOS_ADMINISTRADORES`, registrando el cambio en `cambios_rol` con origen `SEMILLA`
-    - Pendiente: registrar en `cambios_rol` y ejecutar la semilla contra una base PostgreSQL real
     - _Requisitos: 2.1, 10.3, 10.11_
 
-- [-] 3. Autenticación por código
+- [ ] 3. Autenticación por código
   - [x] 3.1 Crear esquemas Zod para correo y código en `validaciones/`
     - _Requisitos: 1.1_
   - [~] 3.2 Implementar `servicios/autenticacion.ts`: generar, hashear, enviar por SES y verificar códigos

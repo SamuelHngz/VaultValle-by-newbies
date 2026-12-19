@@ -69,14 +69,32 @@ async function principal() {
 
   // Promueve a ADMINISTRADOR los correos de CORREOS_ADMINISTRADORES (ya validados
   // y en minúsculas por lib/entorno.ts). La lista solo promueve; nunca degrada.
-  // Pendiente (tarea 2.3): registrar cada cambio en cambios_rol con origen SEMILLA.
+  // Cada promoción se registra en cambios_rol (origen SEMILLA, sin autor). Un usuario
+  // nuevo se registra como promoción desde ESTUDIANTE, el rol por defecto.
+  // Si ya es ADMINISTRADOR no se hace nada, lo que mantiene la semilla idempotente.
   for (const correo of entorno().CORREOS_ADMINISTRADORES) {
-    await prisma.usuario.upsert({
-      where: { correo },
-      update: { rol: "ADMINISTRADOR" },
-      create: { correo, rol: "ADMINISTRADOR" },
+    const promovido = await prisma.$transaction(async (tx) => {
+      const existente = await tx.usuario.findUnique({ where: { correo } });
+      if (existente?.rol === "ADMINISTRADOR") return false;
+
+      const usuario = existente
+        ? await tx.usuario.update({ where: { id: existente.id }, data: { rol: "ADMINISTRADOR" } })
+        : await tx.usuario.create({ data: { correo, rol: "ADMINISTRADOR" } });
+
+      await tx.cambioRol.create({
+        data: {
+          usuarioId: usuario.id,
+          autorId: null,
+          rolAnterior: "ESTUDIANTE",
+          rolNuevo: "ADMINISTRADOR",
+          origen: "SEMILLA",
+        },
+      });
+      return true;
     });
-    console.info(`Administrador: ${correo}`);
+    console.info(
+      promovido ? `Administrador promovido: ${correo}` : `Ya era administrador: ${correo}`,
+    );
   }
 
   console.info("Semilla aplicada.");

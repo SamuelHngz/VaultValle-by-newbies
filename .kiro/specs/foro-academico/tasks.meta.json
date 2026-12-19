@@ -37,6 +37,11 @@
         "executionId": "db6dc0ac-74df-4c9e-b681-1b643adda674",
         "chatSessionId": "sess_b3bff237-8831-4f95-a7a4-c7723ed8dbca",
         "timestamp": 1797716557337
+      },
+      {
+        "executionId": "39202b49-c6c3-4410-adda-602464be8052",
+        "chatSessionId": "sess_b3bff237-8831-4f95-a7a4-c7723ed8dbca",
+        "timestamp": 1797720424906
       }
     ],
     "2.2 Generar la migración inicial y el cliente Prisma en `lib/`": [
@@ -44,6 +49,21 @@
         "executionId": "db6dc0ac-74df-4c9e-b681-1b643adda674",
         "chatSessionId": "sess_b3bff237-8831-4f95-a7a4-c7723ed8dbca",
         "timestamp": 1797716557523
+      },
+      {
+        "executionId": "39202b49-c6c3-4410-adda-602464be8052",
+        "chatSessionId": "sess_b3bff237-8831-4f95-a7a4-c7723ed8dbca",
+        "timestamp": 1797720359802
+      },
+      {
+        "executionId": "39202b49-c6c3-4410-adda-602464be8052",
+        "chatSessionId": "sess_b3bff237-8831-4f95-a7a4-c7723ed8dbca",
+        "timestamp": 1797720441051
+      },
+      {
+        "executionId": "39202b49-c6c3-4410-adda-602464be8052",
+        "chatSessionId": "sess_b3bff237-8831-4f95-a7a4-c7723ed8dbca",
+        "timestamp": 1797721520336
       }
     ],
     "2.3 Crear `prisma/semilla.ts` con carreras, semestres y materias de ejemplo, y un administrador inicial": [
@@ -298,6 +318,42 @@
         "executionId": "11abe7b4-81b6-4771-abef-34e8e4bc300e",
         "chatSessionId": "sess_b3bff237-8831-4f95-a7a4-c7723ed8dbca",
         "timestamp": 1797718403104
+      }
+    ],
+    "2. Modelo de datos": [
+      {
+        "executionId": "39202b49-c6c3-4410-adda-602464be8052",
+        "chatSessionId": "sess_b3bff237-8831-4f95-a7a4-c7723ed8dbca",
+        "timestamp": 1797720359626
+      },
+      {
+        "executionId": "39202b49-c6c3-4410-adda-602464be8052",
+        "chatSessionId": "sess_b3bff237-8831-4f95-a7a4-c7723ed8dbca",
+        "timestamp": 1797722040496
+      }
+    ],
+    "2.3 Crear `prisma/semilla.ts` con carreras, semestres y materias de ejemplo, y los administradores iniciales": [
+      {
+        "executionId": "39202b49-c6c3-4410-adda-602464be8052",
+        "chatSessionId": "sess_b3bff237-8831-4f95-a7a4-c7723ed8dbca",
+        "timestamp": 1797720359950
+      },
+      {
+        "executionId": "39202b49-c6c3-4410-adda-602464be8052",
+        "chatSessionId": "sess_b3bff237-8831-4f95-a7a4-c7723ed8dbca",
+        "timestamp": 1797721534306
+      },
+      {
+        "executionId": "39202b49-c6c3-4410-adda-602464be8052",
+        "chatSessionId": "sess_b3bff237-8831-4f95-a7a4-c7723ed8dbca",
+        "timestamp": 1797722040314
+      }
+    ],
+    "3. Autenticación por código": [
+      {
+        "executionId": "39202b49-c6c3-4410-adda-602464be8052",
+        "chatSessionId": "sess_b3bff237-8831-4f95-a7a4-c7723ed8dbca",
+        "timestamp": 1797720360140
       }
     ]
   }

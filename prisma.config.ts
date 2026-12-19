@@ -14,5 +14,8 @@ export default defineConfig({
     // Configuración de herramienta fuera de src/. Se lee directo para que
     // `prisma generate` funcione sin base de datos (por ejemplo, al instalar).
     url: process.env.DATABASE_URL,
+    // Solo para `prisma migrate dev`. Con `prisma dev` debe apuntar a su servidor de
+    // base sombra; si falta, Prisma la crea copiando template1 de la base principal.
+    shadowDatabaseUrl: process.env.SHADOW_DATABASE_URL || undefined,
   },
 });

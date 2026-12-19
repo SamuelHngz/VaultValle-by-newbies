@@ -32,19 +32,45 @@ enum DecisionReporte {
   MANTENER
 }
 
+enum OrigenCambioRol {
+  PANEL
+  VARIABLE
+  SEMILLA
+}
+
 model Usuario {
-  id                String     @id @default(uuid()) @db.Uuid
-  correo            String     @unique
-  rol               Rol        @default(ESTUDIANTE)
-  fechaCreacion     DateTime   @default(now()) @map("fecha_creacion")
-  preguntas         Pregunta[]
-  respuestas        Respuesta[]
-  archivos          Archivo[]
-  votos             Voto[]
-  reportes          Reporte[]  @relation("ReportesCreados")
-  reportesResueltos Reporte[]  @relation("ReportesResueltos")
+  id                   String      @id @default(uuid()) @db.Uuid
+  correo               String      @unique
+  rol                  Rol         @default(ESTUDIANTE)
+  fechaCreacion        DateTime    @default(now()) @map("fecha_creacion")
+  preguntas            Pregunta[]
+  respuestas           Respuesta[]
+  archivos             Archivo[]
+  votos                Voto[]
+  reportes             Reporte[]   @relation("ReportesCreados")
+  reportesResueltos    Reporte[]   @relation("ReportesResueltos")
+  cambiosRolRecibidos  CambioRol[] @relation("CambiosRolRecibidos")
+  cambiosRolRealizados CambioRol[] @relation("CambiosRolRealizados")
 
   @@map("usuarios")
+}
+
+// Auditoría de cambios de rol. Se inserta en la misma transacción que actualiza usuarios.rol.
+model CambioRol {
+  id            String          @id @default(uuid()) @db.Uuid
+  usuarioId     String          @map("usuario_id") @db.Uuid
+  // Nulo cuando el cambio lo hace el sistema (variable de entorno o semilla).
+  autorId       String?         @map("autor_id") @db.Uuid
+  rolAnterior   Rol             @map("rol_anterior")
+  rolNuevo      Rol             @map("rol_nuevo")
+  origen        OrigenCambioRol
+  fechaCreacion DateTime        @default(now()) @map("fecha_creacion")
+  usuario       Usuario         @relation("CambiosRolRecibidos", fields: [usuarioId], references: [id], onDelete: Restrict)
+  autor         Usuario?        @relation("CambiosRolRealizados", fields: [autorId], references: [id], onDelete: Restrict)
+
+  @@index([usuarioId])
+  @@index([fechaCreacion])
+  @@map("cambios_rol")
 }
 
 model CodigoAcceso {

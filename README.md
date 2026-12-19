@@ -24,6 +24,25 @@ pnpm dev
 
 La aplicación queda en `http://localhost:3000`. Para probar sin Amazon SES en local, usa `ENVIO_CORREO="consola"` en `.env.local`: el código aparece en la terminal del servidor.
 
+### Base de datos local con `prisma dev`
+
+En desarrollo usamos `prisma dev`, el PostgreSQL local de Prisma 7 (basado en PGlite). No hace falta instalar PostgreSQL y soporta la búsqueda en español (`to_tsvector('spanish', ...)`).
+
+```bash
+pnpm prisma dev --name foro-univalle --detach   # arranca en segundo plano
+pnpm prisma dev ls                              # muestra la URL de conexión
+pnpm prisma dev stop foro-univalle              # detiene el servidor
+```
+
+Luego crea `.env.local` a partir de `.env.example` y completa:
+
+- `DATABASE_URL`: la URL que muestra `prisma dev ls`, por ejemplo `postgres://postgres:postgres@localhost:51214/template1?sslmode=disable`.
+- `SHADOW_DATABASE_URL`: la misma URL con el puerto siguiente (`51215`). `prisma migrate dev` la necesita. Sin ella, Prisma crea la base sombra copiando `template1`, que ya tiene las tablas, y la migración falla.
+- `SECRETO_SESION`: un valor aleatorio de 32 caracteres o más (el comando para generarlo está en `.env.example`).
+- `ENVIO_CORREO="consola"` y valores de ejemplo para `CORREO_REMITENTE`, `S3_REGION` y `S3_BUCKET`.
+
+Después ejecuta `pnpm bd:migrar`. Si `prisma migrate dev` propone `ALTER COLUMN "busqueda" DROP DEFAULT` en `preguntas` o `archivos`, quita esas sentencias de la migración antes de aplicarla. Prisma no reconoce las columnas `tsvector` generadas.
+
 Otros comandos:
 
 | Comando | Qué hace |
