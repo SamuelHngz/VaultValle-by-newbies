@@ -44,6 +44,7 @@ erDiagram
 |---|---|
 | `usuarios` | `id`, `correo` (único), `rol` (`ESTUDIANTE` \| `ADMINISTRADOR`), `fecha_creacion` |
 | `codigos_acceso` | `id`, `correo`, `hash_codigo`, `expira_en`, `intentos`, `usado_en` |
+| `limites_frecuencia` | `clave` (por ejemplo `solicitar:correo:<correo>`), `inicio_ventana`, `conteo`. Se guarda en la base porque Amplify ejecuta varias instancias y la memoria no se comparte |
 | `carreras` | `id`, `nombre` (único) |
 | `semestres` | `id`, `carrera_id`, `numero` (único con `carrera_id`) |
 | `materias` | `id`, `semestre_id`, `nombre` (único con `semestre_id`), `eliminado_en` |

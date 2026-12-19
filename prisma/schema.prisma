@@ -1,0 +1,206 @@
+// Modelo de datos del Foro Académico Univalle.
+// Campos en camelCase (español) y tablas y columnas en snake_case mediante @map y @@map.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generado/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Rol {
+  ESTUDIANTE
+  ADMINISTRADOR
+}
+
+enum TipoContenido {
+  PREGUNTA
+  RESPUESTA
+  ARCHIVO
+}
+
+enum EstadoReporte {
+  PENDIENTE
+  RESUELTO
+}
+
+enum DecisionReporte {
+  ELIMINAR
+  EDITAR
+  MANTENER
+}
+
+model Usuario {
+  id                String     @id @default(uuid()) @db.Uuid
+  correo            String     @unique
+  rol               Rol        @default(ESTUDIANTE)
+  fechaCreacion     DateTime   @default(now()) @map("fecha_creacion")
+  preguntas         Pregunta[]
+  respuestas        Respuesta[]
+  archivos          Archivo[]
+  votos             Voto[]
+  reportes          Reporte[]  @relation("ReportesCreados")
+  reportesResueltos Reporte[]  @relation("ReportesResueltos")
+
+  @@map("usuarios")
+}
+
+model CodigoAcceso {
+  id            String    @id @default(uuid()) @db.Uuid
+  correo        String
+  hashCodigo    String    @map("hash_codigo")
+  expiraEn      DateTime  @map("expira_en")
+  intentos      Int       @default(0)
+  usadoEn       DateTime? @map("usado_en")
+  fechaCreacion DateTime  @default(now()) @map("fecha_creacion")
+
+  @@index([correo, fechaCreacion])
+  @@map("codigos_acceso")
+}
+
+// Contadores por ventana de tiempo. Se guardan en la base de datos porque en
+// Amplify hay varias instancias del servidor y la memoria no se comparte.
+model LimiteFrecuencia {
+  clave         String   @id
+  inicioVentana DateTime @map("inicio_ventana")
+  conteo        Int
+
+  @@map("limites_frecuencia")
+}
+
+model Carrera {
+  id        String     @id @default(uuid()) @db.Uuid
+  nombre    String     @unique
+  semestres Semestre[]
+
+  @@map("carreras")
+}
+
+model Semestre {
+  id        String    @id @default(uuid()) @db.Uuid
+  carreraId String    @map("carrera_id") @db.Uuid
+  numero    Int
+  carrera   Carrera   @relation(fields: [carreraId], references: [id], onDelete: Restrict)
+  materias  Materia[]
+
+  @@unique([carreraId, numero])
+  @@map("semestres")
+}
+
+model Materia {
+  id            String     @id @default(uuid()) @db.Uuid
+  semestreId    String     @map("semestre_id") @db.Uuid
+  nombre        String
+  fechaCreacion DateTime   @default(now()) @map("fecha_creacion")
+  eliminadoEn   DateTime?  @map("eliminado_en")
+  semestre      Semestre   @relation(fields: [semestreId], references: [id], onDelete: Restrict)
+  preguntas     Pregunta[]
+  archivos      Archivo[]
+
+  @@unique([semestreId, nombre])
+  @@index([eliminadoEn])
+  @@map("materias")
+}
+
+model Pregunta {
+  id            String                   @id @default(uuid()) @db.Uuid
+  materiaId     String                   @map("materia_id") @db.Uuid
+  autorId       String                   @map("autor_id") @db.Uuid
+  titulo        String
+  contenido     String
+  puntaje       Int                      @default(0)
+  // Columna generada en la migración con to_tsvector('spanish', ...).
+  busqueda      Unsupported("tsvector")?
+  fechaCreacion DateTime                 @default(now()) @map("fecha_creacion")
+  fechaEdicion  DateTime?                @map("fecha_edicion")
+  eliminadoEn   DateTime?                @map("eliminado_en")
+  materia       Materia                  @relation(fields: [materiaId], references: [id], onDelete: Restrict)
+  autor         Usuario                  @relation(fields: [autorId], references: [id], onDelete: Restrict)
+  respuestas    Respuesta[]
+
+  @@index([materiaId, fechaCreacion])
+  @@index([puntaje])
+  @@index([fechaCreacion])
+  @@index([busqueda], type: Gin)
+  @@map("preguntas")
+}
+
+model Respuesta {
+  id               String      @id @default(uuid()) @db.Uuid
+  preguntaId       String      @map("pregunta_id") @db.Uuid
+  // Nulo en primer nivel. En segundo nivel apunta a una respuesta de primer nivel.
+  respuestaPadreId String?     @map("respuesta_padre_id") @db.Uuid
+  autorId          String      @map("autor_id") @db.Uuid
+  contenido        String
+  puntaje          Int         @default(0)
+  fechaCreacion    DateTime    @default(now()) @map("fecha_creacion")
+  fechaEdicion     DateTime?   @map("fecha_edicion")
+  eliminadoEn      DateTime?   @map("eliminado_en")
+  pregunta         Pregunta    @relation(fields: [preguntaId], references: [id], onDelete: Restrict)
+  respuestaPadre   Respuesta?  @relation("HiloRespuestas", fields: [respuestaPadreId], references: [id], onDelete: Restrict)
+  hijas            Respuesta[] @relation("HiloRespuestas")
+  autor            Usuario     @relation(fields: [autorId], references: [id], onDelete: Restrict)
+
+  @@index([preguntaId, fechaCreacion])
+  @@index([respuestaPadreId])
+  @@map("respuestas")
+}
+
+model Archivo {
+  id             String                   @id @default(uuid()) @db.Uuid
+  materiaId      String                   @map("materia_id") @db.Uuid
+  autorId        String                   @map("autor_id") @db.Uuid
+  nombreOriginal String                   @map("nombre_original")
+  claveS3        String                   @unique @map("clave_s3")
+  tipoMime       String                   @map("tipo_mime")
+  tamanoBytes    Int                      @map("tamano_bytes")
+  puntaje        Int                      @default(0)
+  // Columna generada en la migración con to_tsvector('spanish', nombre_original).
+  busqueda       Unsupported("tsvector")?
+  fechaCreacion  DateTime                 @default(now()) @map("fecha_creacion")
+  eliminadoEn    DateTime?                @map("eliminado_en")
+  materia        Materia                  @relation(fields: [materiaId], references: [id], onDelete: Restrict)
+  autor          Usuario                  @relation(fields: [autorId], references: [id], onDelete: Restrict)
+
+  @@index([materiaId, fechaCreacion])
+  @@index([puntaje])
+  @@index([fechaCreacion])
+  @@index([busqueda], type: Gin)
+  @@map("archivos")
+}
+
+model Voto {
+  id            String        @id @default(uuid()) @db.Uuid
+  usuarioId     String        @map("usuario_id") @db.Uuid
+  tipoContenido TipoContenido @map("tipo_contenido")
+  contenidoId   String        @map("contenido_id") @db.Uuid
+  // +1 o -1. La migración añade una restricción CHECK.
+  valor         Int
+  fechaCreacion DateTime      @default(now()) @map("fecha_creacion")
+  usuario       Usuario       @relation(fields: [usuarioId], references: [id], onDelete: Restrict)
+
+  @@unique([usuarioId, tipoContenido, contenidoId])
+  @@index([tipoContenido, contenidoId])
+  @@map("votos")
+}
+
+model Reporte {
+  id            String           @id @default(uuid()) @db.Uuid
+  reportanteId  String           @map("reportante_id") @db.Uuid
+  tipoContenido TipoContenido    @map("tipo_contenido")
+  contenidoId   String           @map("contenido_id") @db.Uuid
+  motivo        String
+  estado        EstadoReporte    @default(PENDIENTE)
+  decision      DecisionReporte?
+  resueltoPorId String?          @map("resuelto_por_id") @db.Uuid
+  resueltoEn    DateTime?        @map("resuelto_en")
+  fechaCreacion DateTime         @default(now()) @map("fecha_creacion")
+  reportante    Usuario          @relation("ReportesCreados", fields: [reportanteId], references: [id], onDelete: Restrict)
+  resueltoPor   Usuario?         @relation("ReportesResueltos", fields: [resueltoPorId], references: [id], onDelete: Restrict)
+
+  @@unique([reportanteId, tipoContenido, contenidoId])
+  @@index([estado, fechaCreacion])
+  @@map("reportes")
+}
