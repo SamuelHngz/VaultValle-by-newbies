@@ -8,7 +8,14 @@ const eslintConfig = defineConfig([
   ...nextTs,
   // Desactiva las reglas de estilo que entran en conflicto con Prettier.
   prettier,
-  globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts"]),
+  globalIgnores([
+    ".next/**",
+    "out/**",
+    "build/**",
+    "next-env.d.ts",
+    // Código generado por Prisma.
+    "src/generado/**",
+  ]),
 ]);
 
 export default eslintConfig;

@@ -1,3 +1,8 @@
 allowBuilds:
+  # esbuild (usado por tsx y Vitest) verifica su binario nativo al instalarse.
+  esbuild: true
+  # Prisma descarga su motor de esquemas, necesario para generar migraciones.
+  prisma: true
+  "@prisma/engines": true
   sharp: false
   unrs-resolver: false

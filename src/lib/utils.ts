@@ -1,1 +1,7 @@
-export { cn } from "cn"
+import { clsx, type ClassValue } from "clsx";
+import { twMerge } from "tailwind-merge";
+
+// Combina clases de Tailwind y resuelve conflictos (utilidad estándar de shadcn/ui).
+export function cn(...entradas: ClassValue[]) {
+  return twMerge(clsx(entradas));
+}
