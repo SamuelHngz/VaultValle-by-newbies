@@ -25,7 +25,7 @@ Foro académico para estudiantes de la Universidad del Valle. Los usuarios se au
 2. CUANDO un usuario solicita un código con un correo válido, EL Sistema DEBERÁ enviar al correo un código de 6 dígitos que caduca a los 10 minutos.
 3. CUANDO un usuario ingresa un código correcto y vigente, EL Sistema DEBERÁ iniciar la sesión e invalidar el código.
 4. CUANDO un usuario ingresa un código incorrecto 5 veces, EL Sistema DEBERÁ invalidar el código y exigir uno nuevo.
-5. CUANDO un correo válido inicia sesión por primera vez, EL Sistema DEBERÁ crear el usuario con rol `ESTUDIANTE`.
+5. CUANDO un correo válido inicia sesión por primera vez, EL Sistema DEBERÁ crear el usuario con rol `ESTUDIANTE`, salvo que el correo figure en la variable `CORREOS_ADMINISTRADORES` (ver Requisito 10), en cuyo caso DEBERÁ crearlo con rol `ADMINISTRADOR`.
 6. MIENTRAS un usuario no tenga sesión, EL Sistema DEBERÁ denegar el acceso a todo contenido del foro.
 7. EL Sistema DEBERÁ limitar la frecuencia de solicitudes y verificaciones de código por correo y por IP.
 
@@ -38,7 +38,14 @@ Foro académico para estudiantes de la Universidad del Valle. Los usuarios se au
 1. EL Sistema DEBERÁ organizar las materias en la jerarquía carrera, semestre y materia.
 2. CUANDO un administrador crea una materia con carrera y semestre válidos, EL Sistema DEBERÁ guardarla y mostrarla a todos los usuarios.
 3. CUANDO un estudiante intenta crear o eliminar una materia, EL Sistema DEBERÁ denegar la acción.
-4. CUANDO un administrador elimina una materia, EL Sistema DEBERÁ pedir confirmación y aplicar la política definida para su contenido asociado.
+4. CUANDO un administrador elimina una materia, EL Sistema DEBERÁ pedir confirmación indicando cuántas preguntas y archivos se archivarán.
+5. CUANDO un administrador confirma la eliminación de una materia, EL Sistema DEBERÁ archivar en una sola transacción la materia, sus preguntas, las respuestas de esas preguntas y sus archivos, con la misma marca de tiempo, sin borrar físicamente ningún dato ni objeto almacenado.
+6. SI el archivado de una materia falla en algún paso, ENTONCES EL Sistema DEBERÁ revertir la operación completa y no archivar contenido parcialmente.
+7. MIENTRAS un contenido esté archivado, EL Sistema DEBERÁ excluirlo de los listados, las consultas y la búsqueda.
+8. CUANDO un usuario solicita la descarga de un archivo archivado, EL Sistema DEBERÁ responder que el archivo no fue encontrado y no generar la URL temporal.
+9. MIENTRAS una materia esté archivada, EL Sistema DEBERÁ rechazar la creación de preguntas, respuestas y archivos en ella con un mensaje en español.
+10. CUANDO se archiva una materia, EL Sistema DEBERÁ conservar los votos y los reportes del contenido archivado.
+11. MIENTRAS un reporte pendiente se refiera a contenido archivado, EL Sistema DEBERÁ mantenerlo en la cola de los administradores, mostrarlo como "contenido archivado" y no resolverlo automáticamente.
 
 ### Requisito 3: Subida y descarga de archivos
 
@@ -117,3 +124,22 @@ Foro académico para estudiantes de la Universidad del Valle. Los usuarios se au
 1. EL Sistema DEBERÁ mostrar toda la interfaz, mensajes y correos en español.
 2. EL Sistema DEBERÁ adaptarse a pantallas de móvil, tableta y escritorio.
 3. CUANDO ocurre un error, EL Sistema DEBERÁ mostrar un mensaje que indique qué pasó y cómo corregirlo, sin detalles técnicos.
+
+### Requisito 10: Asignación y gestión de administradores
+
+**Historia de usuario:** Como administrador, quiero asignar y quitar el rol de administrador de forma controlada, para delegar la moderación sin dejar el sistema sin administradores.
+
+#### Criterios de aceptación
+
+1. EL Sistema DEBERÁ leer la variable de entorno `CORREOS_ADMINISTRADORES`, una lista de correos separada por comas, y validar que cada correo tenga el dominio `@correounivalle.edu.co`, comparándolo en minúsculas. La variable es opcional y puede estar vacía.
+2. SI la variable `CORREOS_ADMINISTRADORES` contiene un correo inválido, ENTONCES EL Sistema DEBERÁ fallar al arrancar con un error de configuración que no revele valores sensibles.
+3. CUANDO se ejecuta la semilla, EL Sistema DEBERÁ crear o actualizar con rol `ADMINISTRADOR` a los usuarios cuyos correos figuren en la variable.
+4. CUANDO un usuario inicia sesión con un correo que figura en la variable y su rol es `ESTUDIANTE`, EL Sistema DEBERÁ promoverlo a `ADMINISTRADOR` y registrar el cambio.
+5. CUANDO un correo se quita de la variable, EL Sistema NO DEBERÁ degradar al usuario; la degradación solo se realiza desde el panel de administración.
+6. EL Sistema DEBERÁ ofrecer en `(admin)/usuarios` un listado paginado de usuarios con búsqueda por correo, y las acciones de promover y degradar.
+7. EL Sistema DEBERÁ permitir el acceso a la gestión de usuarios solo a administradores, verificando el rol en el middleware y en el servicio.
+8. CUANDO un administrador promueve o degrada a un usuario, EL Sistema DEBERÁ pedir confirmación antes de aplicar el cambio.
+9. SI un administrador intenta quitarse el rol a sí mismo, ENTONCES EL Sistema DEBERÁ rechazar la acción con un mensaje en español.
+10. SI un administrador intenta degradar al último administrador, ENTONCES EL Sistema DEBERÁ rechazar la acción con un mensaje en español.
+11. CUANDO cambia el rol de un usuario, EL Sistema DEBERÁ registrar quién hizo el cambio, a quién, el rol anterior, el rol nuevo y la fecha. Las promociones por la variable se registran sin administrador autor (origen sistema).
+12. CUANDO cambia el rol de un usuario, EL Sistema DEBERÁ aplicar el nuevo rol en su siguiente petición, leyendo el rol desde la base de datos y no desde la cookie de sesión.
