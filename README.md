@@ -1,36 +1,75 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Foro académico Univalle
 
-## Getting Started
+Foro para estudiantes de la Universidad del Valle. Permite compartir material de estudio y resolver dudas en un solo lugar, organizado por carrera, semestre y materia. El acceso es solo con correo `@correounivalle.edu.co` y un código de seguridad enviado al correo, sin contraseña.
 
-First, run the development server:
+Proyecto de la Kirothon (AWS Student Builder Group Univalle, 19 de diciembre de 2026).
+
+## Stack
+
+Next.js 16 (App Router) con TypeScript, Tailwind CSS y shadcn/ui, PostgreSQL con Prisma 7, Amazon S3, Amazon SES y AWS Amplify Hosting. Pruebas con Vitest y Playwright. Gestor de paquetes: `pnpm`.
+
+## Cómo ejecutar la solución
+
+> Estado: el código se construye siguiendo `.kiro/specs/foro-academico/tasks.md`. Las tareas marcadas con `[x]` están terminadas.
+
+Requisitos: Node.js 22 o 24 (versiones que soporta Prisma 7), `pnpm` y una base de datos PostgreSQL.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install                 # también genera el cliente de Prisma
+cp .env.example .env.local   # completar los valores (ver .env.example)
+pnpm bd:migrar               # aplica las migraciones
+pnpm bd:semilla              # carreras, semestres, materias y administrador inicial
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+La aplicación queda en `http://localhost:3000`. Para probar sin Amazon SES en local, usa `ENVIO_CORREO="consola"` en `.env.local`: el código aparece en la terminal del servidor.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Otros comandos:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Comando | Qué hace |
+|---|---|
+| `pnpm pruebas` | Pruebas unitarias con Vitest |
+| `pnpm pruebas:e2e` | Pruebas de flujos con Playwright (antes: `pnpm exec playwright install chromium`) |
+| `pnpm tipos` | Revisión de tipos de TypeScript |
+| `pnpm lint` | ESLint |
+| `pnpm formato` | Formatea el código con Prettier |
 
-## Learn More
+## Cómo usamos Kiro
 
-To learn more about Next.js, take a look at the following resources:
+Kiro es la herramienta principal de desarrollo. Todo lo que está en `.kiro/` se versiona en este repositorio.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Specs
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+La funcionalidad principal está en `.kiro/specs/foro-academico/`:
 
-## Deploy on Vercel
+- `requirements.md`: historias de usuario y criterios de aceptación.
+- `design.md`: arquitectura, modelo de datos, flujos y decisiones abiertas.
+- `tasks.md`: plan de implementación que Kiro ejecuta tarea por tarea. Las tareas terminadas se marcan con `[x]`.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### Steering
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Reglas del proyecto en `.kiro/steering/`:
+
+- `product.md`: propósito, roles, funcionalidades y lo que queda fuera de alcance.
+- `tech.md`: stack, nombres en español, arquitectura, autenticación, archivos y seguridad.
+- `structure.md`: árbol de carpetas, dirección de dependencias y control de acceso por ruta.
+
+### Hooks
+
+Pendiente de definir. Se documentará aquí cada hook que se agregue en `.kiro/hooks/`.
+
+### MCP
+
+Pendiente de definir. Se documentará aquí cada servidor de `.kiro/settings/mcp.json` que se use de verdad, sin claves ni tokens (solo `${VARIABLE}`).
+
+### Powers
+
+Pendiente de definir. Los powers no quedan en `.kiro/`, por eso se explican aquí: cuál se instaló, para qué y qué resolvió.
+
+### Skills
+
+Pendiente de definir. Se documentará aquí cada skill de `.kiro/skills/<nombre>/SKILL.md`.
+
+### Modos del chat
+
+Se trabaja en modo Spec para la funcionalidad principal y con permisos en Supervised para revisar los cambios en archivos.

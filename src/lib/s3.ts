@@ -6,9 +6,16 @@ import { entorno } from "@/lib/entorno";
 // perfil o variables estándar en desarrollo). Nunca se escriben en el código.
 const globalConS3 = globalThis as unknown as { clienteS3?: S3Client };
 
-export const clienteS3 = globalConS3.clienteS3 ?? new S3Client({ region: entorno.S3_REGION });
+// Se crea al primer uso para que `next build` no exija las variables de entorno.
+export function clienteS3(): S3Client {
+  globalConS3.clienteS3 ??= new S3Client({ region: entorno().S3_REGION });
+  return globalConS3.clienteS3;
+}
 
-if (entorno.NODE_ENV !== "production") globalConS3.clienteS3 = clienteS3;
+export function bucketArchivos(): string {
+  return entorno().S3_BUCKET;
+}
 
-export const bucketArchivos = entorno.S3_BUCKET;
-export const duracionUrlSegundos = entorno.S3_URL_DURACION_SEGUNDOS;
+export function duracionUrlSegundos(): number {
+  return entorno().S3_URL_DURACION_SEGUNDOS;
+}

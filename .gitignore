@@ -1,7 +1,6 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
-
-# dependencies
-/node_modules
+# Dependencias
+node_modules/
+.pnpm-store/
 /.pnp
 .pnp.*
 .yarn/*
@@ -10,36 +9,54 @@
 !.yarn/releases
 !.yarn/versions
 
-# testing
-/coverage
+# Next.js
+.next/
+out/
+next-env.d.ts
 
-# next.js
-/.next/
-/out/
+# Cliente generado por Prisma (se crea con `prisma generate` al instalar)
+src/generado/
 
-# production
-/build
-
-# misc
-.DS_Store
-*.pem
-
-# debug
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-.pnpm-debug.log*
-
-# env files (can opt-in for committing if needed)
-.env*
+# Variables de entorno (solo se versiona .env.example)
+.env
+.env.*
 !.env.example
 
-# registros locales de instalación
-*.log
+# Pruebas
+coverage/
+playwright-report/
+test-results/
+blob-report/
 
-# vercel
+# Compilación y registros
+build/
+dist/
+*.tsbuildinfo
+*.log
+npm-debug.log*
+pnpm-debug.log*
+.pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Certificados
+*.pem
+
+# Vercel
 .vercel
 
-# typescript
-*.tsbuildinfo
-next-env.d.ts
+# Amplify
+amplify/#current-cloud-backend
+amplify/.config/local-*
+amplify/mock-data
+amplify/backend/amplify-meta.json
+amplify/backend/.temp
+
+# Sistema operativo y editores
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# IMPORTANTE: la carpeta .kiro NO se ignora. Es parte de la entrega de la Kirothon.
