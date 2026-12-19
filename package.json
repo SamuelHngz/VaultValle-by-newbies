@@ -19,6 +19,7 @@
     "bd:semilla": "prisma db seed"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1194.0",
     "@aws-sdk/client-sesv2": "^3.1194.0",
     "@base-ui/react": "^1.10.0",
     "@prisma/adapter-pg": "^7.10.1",

@@ -5,26 +5,31 @@
     - Crear la estructura de carpetas de `structure.md` y el alias `@/`
     - _Requisitos: 9.1, 9.2_
   - [x] 1.2 Crear `lib/entorno.ts` con validación Zod y el archivo `.env.example`
-    - _Requisitos: 1.7_
+    - Incluir `CORREOS_ADMINISTRADORES` (lista separada por comas, opcional, cada correo en minúsculas con dominio `@correounivalle.edu.co`) y documentarla en `.env.example` sin valores reales
+    - _Requisitos: 1.7, 10.1, 10.2_
   - [x] 1.3 Configurar Vitest y Playwright
     - _Requisitos: todos_
 
 - [-] 2. Modelo de datos
-  - [x] 2.1 Definir el esquema Prisma con todas las tablas, restricciones únicas e índices
+  - [-] 2.1 Definir el esquema Prisma con todas las tablas, restricciones únicas e índices
     - Incluir `tsvector` con índice GIN para preguntas y archivos
-    - _Requisitos: 2.1, 5.2, 6.2, 7.1, 8.5_
+    - Incluir la tabla `cambios_rol` (`usuario_id`, `autor_id` nulo para el sistema, `rol_anterior`, `rol_nuevo`, `origen`, `fecha_creacion`)
+    - Pendiente: añadir `cambios_rol`, que se agregó a la spec después de definir el esquema
+    - _Requisitos: 2.1, 5.2, 6.2, 7.1, 8.5, 10.11_
   - [-] 2.2 Generar la migración inicial y el cliente Prisma en `lib/`
     - Pendiente: aplicar la migración contra una base PostgreSQL real
-  - [-] 2.3 Crear `prisma/semilla.ts` con carreras, semestres y materias de ejemplo, y un administrador inicial
-    - Pendiente: ejecutar la semilla contra una base PostgreSQL real
-    - _Requisitos: 2.1_
+  - [-] 2.3 Crear `prisma/semilla.ts` con carreras, semestres y materias de ejemplo, y los administradores iniciales
+    - Crear o actualizar con rol `ADMINISTRADOR` a los usuarios de `CORREOS_ADMINISTRADORES`, registrando el cambio en `cambios_rol` con origen `SEMILLA`
+    - Pendiente: registrar en `cambios_rol` y ejecutar la semilla contra una base PostgreSQL real
+    - _Requisitos: 2.1, 10.3, 10.11_
 
 - [-] 3. Autenticación por código
   - [x] 3.1 Crear esquemas Zod para correo y código en `validaciones/`
     - _Requisitos: 1.1_
   - [~] 3.2 Implementar `servicios/autenticacion.ts`: generar, hashear, enviar por SES y verificar códigos
     - Aplicar expiración de 10 minutos, 5 intentos y uso único
-    - _Requisitos: 1.1, 1.2, 1.3, 1.4, 1.5_
+    - Al iniciar sesión, si el correo está en `CORREOS_ADMINISTRADORES` y el usuario no es administrador, crearlo o promoverlo a `ADMINISTRADOR` y registrar en `cambios_rol` (origen `VARIABLE`). La lista solo promueve, nunca degrada
+    - _Requisitos: 1.1, 1.2, 1.3, 1.4, 1.5, 10.4, 10.5, 10.11_
   - [~] 3.3 Implementar el límite de frecuencia por correo e IP
     - _Requisitos: 1.7_
   - [~] 3.4 Implementar la sesión con cookie segura y el middleware de protección por sesión y rol
@@ -36,13 +41,30 @@
 
 - [ ] 4. Materias
   - [~] 4.1 Implementar `servicios/materias.ts`: listar jerarquía, crear y eliminar con verificación de rol
-    - _Requisitos: 2.1, 2.2, 2.3_
+    - Al eliminar, archivar en cascada (materia, preguntas, respuestas y archivos con la misma marca `eliminado_en`) en una transacción de Prisma, sin borrado físico ni cambios en S3
+    - Calcular el conteo de preguntas y archivos que se archivarán, para la confirmación
+    - Rechazar la creación de preguntas, respuestas y archivos en una materia archivada, y excluir el contenido archivado de consultas, búsqueda y descargas
+    - _Requisitos: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 2.9, 2.10, 2.11_
   - [~] 4.2 Crear la navegación carrera → semestre → materia en `(foro)/materias`
     - _Requisitos: 2.1_
   - [~] 4.3 Crear la gestión de materias en `(admin)` con confirmación al eliminar
     - _Requisitos: 2.2, 2.4_
-  - [ ]* 4.4 Escribir pruebas de permisos por rol
-    - _Requisitos: 2.3_
+  - [ ]* 4.4 Escribir pruebas de permisos por rol y del archivado en cascada
+    - Probar que la cascada usa una sola marca de tiempo, es atómica (se revierte si falla), conserva votos y reportes, y excluye el contenido archivado de consultas y descargas ("no encontrado")
+    - Probar que no se pueden crear preguntas ni archivos en una materia archivada y que el conteo de la confirmación es correcto
+    - _Requisitos: 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 2.9, 2.10_
+
+- [ ] 4b. Gestión de usuarios y administradores
+  - [ ] 4b.1 Implementar `servicios/usuarios.ts`: listar y buscar por correo con paginación, promover y degradar con verificación de rol
+    - Rechazar la autodegradación y la degradación del último administrador; comprobar y actualizar en una misma transacción
+    - Registrar cada cambio en `cambios_rol` y leer el rol desde la base de datos en cada petición protegida
+    - _Requisitos: 10.6, 10.7, 10.9, 10.10, 10.11, 10.12_
+  - [ ] 4b.2 Crear la pantalla `(admin)/usuarios` con búsqueda por correo, paginación y acciones de promover y degradar con confirmación
+    - Proteger la ruta en el middleware (solo `ADMINISTRADOR`)
+    - _Requisitos: 10.6, 10.7, 10.8_
+  - [ ]* 4b.3 Escribir pruebas de permisos, último administrador y autodegradación
+    - Probar que un estudiante no puede cambiar roles, que no se degrada al último administrador ni a uno mismo, que se registra `cambios_rol` y que la lista de la variable solo promueve
+    - _Requisitos: 10.4, 10.5, 10.7, 10.9, 10.10, 10.11_
 
 - [ ] 5. Preguntas y respuestas
   - [~] 5.1 Implementar `servicios/preguntas.ts` con crear, editar, eliminar y consultar
@@ -108,8 +130,8 @@
   - [~] 11.2 Configurar Amplify Hosting con variables de entorno y secretos
   - [~] 11.3 Ejecutar migraciones y semilla en el entorno de producción
 
-- [ ] 12. Decisiones abiertas
-  - [~] 12.1 Definir la política para el contenido de una materia eliminada
+- [x] 12. Decisiones abiertas
+  - [x] 12.1 Definir la política para el contenido de una materia eliminada
     - _Requisitos: 2.4_
-  - [~] 12.2 Definir cómo se asignan los administradores
+  - [-] 12.2 Definir cómo se asignan los administradores
     - _Requisitos: 1.5_

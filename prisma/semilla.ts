@@ -4,7 +4,6 @@
 import { config } from "dotenv";
 import { bd } from "../src/lib/prisma";
 import { entorno } from "../src/lib/entorno";
-import { esquemaCorreo } from "../src/validaciones/autenticacion";
 
 config({ path: ".env.local", quiet: true });
 
@@ -68,17 +67,16 @@ async function principal() {
     }
   }
 
-  // Los administradores se asignan manualmente. La semilla promueve el correo de
-  // CORREO_ADMIN_INICIAL, que debe ser institucional para poder iniciar sesión.
-  const correoAdmin = entorno().CORREO_ADMIN_INICIAL;
-  if (correoAdmin) {
-    const correo = esquemaCorreo.parse(correoAdmin);
+  // Promueve a ADMINISTRADOR los correos de CORREOS_ADMINISTRADORES (ya validados
+  // y en minúsculas por lib/entorno.ts). La lista solo promueve; nunca degrada.
+  // Pendiente (tarea 2.3): registrar cada cambio en cambios_rol con origen SEMILLA.
+  for (const correo of entorno().CORREOS_ADMINISTRADORES) {
     await prisma.usuario.upsert({
       where: { correo },
       update: { rol: "ADMINISTRADOR" },
       create: { correo, rol: "ADMINISTRADOR" },
     });
-    console.info(`Administrador inicial: ${correo}`);
+    console.info(`Administrador: ${correo}`);
   }
 
   console.info("Semilla aplicada.");
