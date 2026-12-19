@@ -1,24 +1,26 @@
 # Plan de implementación
 
-- [ ] 1. Configurar el proyecto
-  - [-] 1.1 Crear el proyecto Next.js con TypeScript estricto, Tailwind, shadcn/ui, ESLint, Prettier y pnpm
+- [x] 1. Configurar el proyecto
+  - [x] 1.1 Crear el proyecto Next.js con TypeScript estricto, Tailwind, shadcn/ui, ESLint, Prettier y pnpm
     - Crear la estructura de carpetas de `structure.md` y el alias `@/`
     - _Requisitos: 9.1, 9.2_
-  - [~] 1.2 Crear `lib/entorno.ts` con validación Zod y el archivo `.env.example`
+  - [x] 1.2 Crear `lib/entorno.ts` con validación Zod y el archivo `.env.example`
     - _Requisitos: 1.7_
-  - [~] 1.3 Configurar Vitest y Playwright
+  - [x] 1.3 Configurar Vitest y Playwright
     - _Requisitos: todos_
 
-- [ ] 2. Modelo de datos
-  - [~] 2.1 Definir el esquema Prisma con todas las tablas, restricciones únicas e índices
+- [-] 2. Modelo de datos
+  - [x] 2.1 Definir el esquema Prisma con todas las tablas, restricciones únicas e índices
     - Incluir `tsvector` con índice GIN para preguntas y archivos
     - _Requisitos: 2.1, 5.2, 6.2, 7.1, 8.5_
-  - [~] 2.2 Generar la migración inicial y el cliente Prisma en `lib/`
-  - [~] 2.3 Crear `prisma/semilla.ts` con carreras, semestres y materias de ejemplo, y un administrador inicial
+  - [-] 2.2 Generar la migración inicial y el cliente Prisma en `lib/`
+    - Pendiente: aplicar la migración contra una base PostgreSQL real
+  - [-] 2.3 Crear `prisma/semilla.ts` con carreras, semestres y materias de ejemplo, y un administrador inicial
+    - Pendiente: ejecutar la semilla contra una base PostgreSQL real
     - _Requisitos: 2.1_
 
-- [ ] 3. Autenticación por código
-  - [~] 3.1 Crear esquemas Zod para correo y código en `validaciones/`
+- [-] 3. Autenticación por código
+  - [x] 3.1 Crear esquemas Zod para correo y código en `validaciones/`
     - _Requisitos: 1.1_
   - [~] 3.2 Implementar `servicios/autenticacion.ts`: generar, hashear, enviar por SES y verificar códigos
     - Aplicar expiración de 10 minutos, 5 intentos y uso único
