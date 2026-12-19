@@ -130,5 +130,5 @@
 - [x] 12. Decisiones abiertas
   - [x] 12.1 Definir la política para el contenido de una materia eliminada
     - _Requisitos: 2.4_
-  - [-] 12.2 Definir cómo se asignan los administradores
+  - [x] 12.2 Definir cómo se asignan los administradores
     - _Requisitos: 1.5_
